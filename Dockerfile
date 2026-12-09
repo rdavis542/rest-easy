@@ -1,11 +1,14 @@
-FROM node:latest
-RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
-WORKDIR /home/node/app
-COPY . ./
-USER root
-RUN npm install
-COPY --chown=node:node . .
-USER node
-EXPOSE 8443
+FROM node:22-alpine
 
-CMD [ "node", "index.js" ]
+WORKDIR /home/node/app
+
+COPY package*.json ./
+RUN npm ci --omit=dev
+
+COPY --chown=node:node . .
+
+USER node
+
+EXPOSE 8080
+
+CMD ["node", "src/server.js"]
